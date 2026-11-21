@@ -419,12 +419,7 @@ button:disabled {
 /* 2 x 1.10 inch refrigerator labels, keeping the original barcode encoding. */
 .tag.tag-refrigerated { width:2in; height:1.10in; }
 .tag.tag-refrigerated .tag-header {
-  height:.245in;
-  display:flex;
-  align-items:flex-end; /* Brand sits at bottom INSIDE green bar */
-  padding:0 5px 2px;
-  font-size:14px; /* Slightly larger brand lettering */
-  line-height:1;
+  height:.245in; padding:2px 5px; font-size:13px; line-height:1.15;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .tag.tag-refrigerated .tag-name {
@@ -464,6 +459,40 @@ button:disabled {
   .tag.tag-refrigerated .tag-nongmo,
   .tag.tag-refrigerated .tag-organic,
   .tag.tag-refrigerated .tag-snap {
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+}
+</style>
+<style id="coop-freezer-compact-labels">
+/* Frozen holders are identical to refrigerator holders. */
+.tag.tag-frozen { width:2in; height:1.10in; }
+.tag.tag-frozen .tag-header {
+  height:.245in; padding:0 5px 2px; display:flex; align-items:flex-end;
+  font-size:14px; line-height:1;
+}
+/* Frozen is a display label: use the white area for prominent product text. */
+.tag.tag-frozen .tag-name {
+  padding:6px 21px 0 5px; font-size:14px; font-weight:900;
+  line-height:1.08; max-height:.55in; overflow:hidden;
+  overflow-wrap:break-word; display:-webkit-box;
+  -webkit-line-clamp:3; -webkit-box-orient:vertical;
+}
+.tag.tag-frozen .tag-corner-icon { top:.27in; right:4px; width:14px; height:14px; }
+.tag.tag-frozen .tag-dollar { top:auto; bottom:5px; left:5px; font-size:14px; }
+.tag.tag-frozen .tag-footer {
+  left:auto; right:3px; bottom:3px; width:.48in; height:.36in;
+  justify-content:flex-end; align-items:flex-end;
+}
+.tag.tag-frozen .tag-flags {
+  transform:none; margin:0; gap:1px; padding:0;
+  align-items:center; justify-content:flex-end;
+}
+.tag.tag-frozen .tag-snap { max-width:.42in; max-height:.17in; }
+.tag.tag-frozen .tag-nongmo, .tag.tag-frozen .tag-organic {
+  font-size:7px; line-height:1.05; font-weight:900;
+}
+@media print {
+  .tag.tag-frozen .tag-header, .tag.tag-frozen .tag-flags {
     print-color-adjust:exact; -webkit-print-color-adjust:exact;
   }
 }
@@ -645,7 +674,7 @@ button:disabled {
   <select id="shelfTagType" style="width:100%;padding:12px;font-size:16px;border:1px solid #a6b9a3;border-radius:7px;background:white">
     <option value="regular">Regular — 3 × 1.25 inches</option>
     <option value="refrigerated">Refrigerated — 2 × 1.10 inches (blue thermometer)</option>
-    <option value="frozen">Frozen — 3 × 1.25 inches (blue snowflake)</option>
+    <option value="frozen">Frozen — 2 × 1.10 inches (snowflake, no barcode)</option>
   </select>
   <p class="note">Each tag type prints on separate sheets. Select the type before adding it to the shared queue.</p>
   <h3>Tag Preview</h3>
@@ -938,7 +967,8 @@ function makeTag(data, tagType = "regular") {
     flags.appendChild(organic);
   }
 
-  footer.append(barcodeBox, flags);
+  if (tagType !== "frozen") footer.appendChild(barcodeBox);
+  footer.appendChild(flags);
   tag.append(header, name, dollar, footer);
   if (tagType !== "regular") {
     const icon = document.createElement("div");
@@ -949,7 +979,7 @@ function makeTag(data, tagType = "regular") {
     tag.appendChild(icon);
   }
 
-  if (data.upc && window.JsBarcode) {
+  if (tagType !== "frozen" && data.upc && window.JsBarcode) {
     const value = String(data.upc).trim();
     const digitsOnly = /^\d+$/.test(value);
     // Use the same retail symbology found on most product packages.
@@ -1855,23 +1885,23 @@ function printPending(ids) {
   const sheet = $("sheet");
   sheet.replaceChildren();
 
-  // Regular and frozen are both 3 x 1.25 in, so they share the SAME sheets.
-  // Refrigerated tags are 2 x 1.10 in and print on their own sheets.
+  // Regular tags use the large sheets. Refrigerated AND frozen share
+  // the same 2 x 1.10-inch holder and sheet grid (24 tags per page).
   const fullSize = [];
-  const refrigerated = [];
+  const smallSize = [];
   items.forEach(item => {
     if (!item.products) return;
     const type = ["regular", "refrigerated", "frozen"].includes(item.tag_type) ? item.tag_type : "regular";
-    const destination = type === "refrigerated" ? refrigerated : fullSize;
+    const destination = type === "regular" ? fullSize : smallSize;
     for (let i = 0; i < item.quantity; i++) destination.push({ product: item.products, type });
   });
-  if (!fullSize.length && !refrigerated.length) {
+  if (!fullSize.length && !smallSize.length) {
     alert("No printable tags found.");
     return;
   }
   for (const group of [
     { items: fullSize, pageSize: 14, pageClass: "print-page-regular" },
-    { items: refrigerated, pageSize: 24, pageClass: "print-page-refrigerated" }
+    { items: smallSize, pageSize: 24, pageClass: "print-page-refrigerated" }
   ]) {
     for (let i = 0; i < group.items.length; i += group.pageSize) {
       const page = document.createElement("div");
@@ -2510,3 +2540,4 @@ startWithAuthentication();
 
 </body>
 </html>
+
