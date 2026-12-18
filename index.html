@@ -167,7 +167,8 @@ button:disabled {
 
 .item-actions button { margin-bottom: 0; }
 
-#app, #loginPanel { display: none; }
+#app { display: none; }
+#loginPanel { display: block; }
 
 #accountBar {
   display: flex;
@@ -391,6 +392,261 @@ button:disabled {
 .market-tag.mobile .market-tag-top { background:#ccece3; }
 .market-tag.mobile.peach .market-tag-top { background:#f4b789; }
 .market-tag-name { flex:1; min-width:0; font-size:32px; font-weight:900; line-height:1.02; overflow-wrap:normal; word-break:normal; text-transform:uppercase; letter-spacing:-.7px; }
+.market-tag-name.long { font-size:25px; }
+.market-tag-name.very-long { font-size:19px; }
+.market-tag-logo { display:block; width:1.04in; height:1.04in; object-fit:contain; flex-shrink:0; }
+.market-tag-logo.bus { width:1.27in; height:1.06in; }
+.market-tag-bottom { height:1.08in; background:#fff; }
+#marketPreview { margin:12px 0; max-width:100%; overflow-x:auto; }
+#marketQueue { display:grid; gap:8px; margin-top:12px; }
+.market-queue-entry { display:flex; gap:8px; align-items:center; justify-content:space-between; border:1px solid #d5dfd3; padding:9px; border-radius:8px; }
+.market-queue-entry button { margin:0; }
+#marketTagType, #marketLogo { width:100%; padding:12px; font-size:16px; border:1px solid #a6b9a3; border-radius:7px; background:white; }
+@media print {
+  .market-print-page { display:grid; grid-template-columns:3.4in 3.4in; grid-template-rows:repeat(4,2.2in); column-gap:.18in; row-gap:.12in; break-after:page; page-break-after:always; }
+  .market-print-page:last-child { break-after:auto; page-break-after:auto; }
+  .market-tag { break-inside:avoid; page-break-inside:avoid; }
+}
+</style>
+<style>
+/* Refrigerated 2 x 1 inch: extra room without changing barcode encoding. */
+.tag.tag-refrigerated .tag-name { max-height:.23in; font-size:9px; }
+.tag.tag-refrigerated .tag-dollar { top:.43in; }
+.tag.tag-refrigerated .tag-footer { height:.36in; bottom:3px; }
+.tag.tag-refrigerated .tag-barcode { height:.35in; }
+.tag.tag-refrigerated .tag-barcode svg { height:17px !important; }
+</style>
+<style id="coop-fridge-tag-fix">
+/* 2 x 1.10 inch refrigerator labels, keeping the original barcode encoding. */
+.tag.tag-refrigerated { width:2in; height:1.10in; }
+.tag.tag-refrigerated .tag-header {
+  height:.245in; padding:2px 5px; font-size:13px; line-height:1.15;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tag.tag-refrigerated .tag-name {
+  padding:3px 21px 0 5px; font-size:10px; line-height:1.1;
+  max-height:.26in; overflow:hidden; white-space:normal;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+}
+.tag.tag-refrigerated .tag-corner-icon { top:.27in; right:4px; width:14px; height:14px; }
+.tag.tag-refrigerated .tag-dollar { top:.54in; left:5px; font-size:14px; }
+.tag.tag-refrigerated .tag-footer {
+  left:3px; right:3px; bottom:3px; height:.37in;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:2px;
+}
+.tag.tag-refrigerated .tag-barcode {
+  flex:0 0 1.48in; width:1.48in; height:.35in;
+  padding:0 2px; overflow:hidden; align-items:flex-start;
+}
+.tag.tag-refrigerated .tag-barcode svg { height:17px !important; width:auto !important; max-width:100% !important; }
+.tag.tag-refrigerated .tag-barcode .barcode-digits { font-size:7px; height:8px; line-height:8px; }
+.tag.tag-refrigerated .tag-flags {
+  flex:0 0 .42in; width:.42in; min-width:0; margin:0;
+  transform:none; align-items:center; justify-content:flex-end;
+  gap:1px; padding:0 0 1px; overflow:hidden;
+}
+.tag.tag-refrigerated .tag-snap { max-width:.40in; max-height:.17in; }
+.tag.tag-refrigerated .tag-nongmo,
+.tag.tag-refrigerated .tag-organic {
+  font-size:7px; line-height:1.05; font-weight:900; white-space:nowrap;
+}
+@media print {
+  .print-page.print-page-refrigerated {
+    grid-template-columns:repeat(3,2in);
+    grid-template-rows:repeat(8,1.10in);
+    column-gap:.12in; row-gap:.07in;
+  }
+  .tag.tag-refrigerated .tag-header,
+  .tag.tag-refrigerated .tag-nongmo,
+  .tag.tag-refrigerated .tag-organic,
+  .tag.tag-refrigerated .tag-snap {
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+}
+</style>
+<style id="coop-freezer-compact-labels">
+/* Frozen holders are identical to refrigerator holders. */
+.tag.tag-frozen { width:2in; height:1.10in; }
+.tag.tag-frozen .tag-header {
+  height:.245in; padding:0 5px 2px; display:flex; align-items:flex-end;
+  font-size:14px; line-height:1;
+}
+/* Frozen is a display label: use the white area for prominent product text. */
+.tag.tag-frozen .tag-name {
+  padding:6px 21px 0 5px; font-size:14px; font-weight:900;
+  line-height:1.08; max-height:.55in; overflow:hidden;
+  overflow-wrap:break-word; display:-webkit-box;
+  -webkit-line-clamp:3; -webkit-box-orient:vertical;
+}
+.tag.tag-frozen .tag-corner-icon { top:.27in; right:4px; width:14px; height:14px; }
+.tag.tag-frozen .tag-dollar { top:auto; bottom:5px; left:5px; font-size:14px; }
+.tag.tag-frozen .tag-footer {
+  left:auto; right:3px; bottom:3px; width:.48in; height:.36in;
+  justify-content:flex-end; align-items:flex-end;
+}
+.tag.tag-frozen .tag-flags {
+  transform:none; margin:0; gap:1px; padding:0;
+  align-items:center; justify-content:flex-end;
+}
+.tag.tag-frozen .tag-snap { max-width:.42in; max-height:.17in; }
+.tag.tag-frozen .tag-nongmo, .tag.tag-frozen .tag-organic {
+  font-size:7px; line-height:1.05; font-weight:900;
+}
+@media print {
+  .tag.tag-frozen .tag-header, .tag.tag-frozen .tag-flags {
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+}
+</style>
+<style id="produce-tabs-style">
+#toolTabs {display:flex;gap:8px;margin-bottom:16px;}
+#toolTabs button {flex:1;margin:0;font-size:18px;}
+#toolTabs button[aria-selected="false"] {background:#e3ece1;color:#174b20;}
+[hidden] {display:none !important;}
+.produce-small {width:2in;height:1.10in;position:relative;border:1px solid #222;background:white;color:black;overflow:hidden;flex-shrink:0;font-family:Arial,sans-serif;}
+.produce-small-logo {position:absolute;top:4px;right:4px;width:.55in;height:.55in;object-fit:contain;}
+.produce-small-name {position:absolute;top:6px;left:5px;width:1.32in;height:.32in;font-size:19px;font-weight:900;line-height:1.02;overflow-wrap:anywhere;}
+.produce-small-variety {position:absolute;top:.43in;left:5px;width:1.35in;height:.31in;font-size:14px;font-weight:700;line-height:1.05;overflow-wrap:anywhere;}
+.produce-small-price {position:absolute;bottom:5px;left:5px;font-size:17px;font-weight:900;}
+
+/* Green upper half for small produce labels only. */
+.produce-small::before {content:"";position:absolute;inset:0 0 50% 0;background:#169a0c;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+.produce-small-logo {top:2px;right:3px;width:.49in;height:.49in;}
+.produce-small-name {top:4px;left:5px;width:1.35in;height:.46in;color:white;display:flex;align-items:center;}
+.produce-small-variety {top:.58in;left:5px;width:1.85in;height:.25in;}
+.produce-small-price {bottom:3px;}
+#producePreview {margin:12px 0;}
+@media print {.produce-small {break-inside:avoid;page-break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Co-op Tag/Sign Maker</h1>
+  <div>Scan • Save • Search • Print</div>
+</header>
+
+<main>
+
+<section id="loginPanel" class="panel">
+  <h2>Employee Login</h2>
+  <p class="note">
+    Sign in with your Co-op Tag Maker employee account.
+  </p>
+
+  <label for="loginEmail">Email</label>
+  <input id="loginEmail" type="email"
+         autocomplete="username"
+         placeholder="Employee email">
+
+  <label for="loginPassword">Password</label>
+  <input id="loginPassword" type="password"
+         autocomplete="current-password"
+         placeholder="Password">
+
+  <button id="loginBtn" disabled>Sign In</button>
+  <button id="forgotPasswordBtn" class="secondary">
+  Forgot Password?
+</button>
+  <p id="loginStatus" class="message" aria-live="polite">Loading application…</p>
+</section>
+
+  
+<section id="passwordSetupPanel" class="panel" style="display:none">
+  <h2 id="passwordSetupTitle">Create Your Password</h2>
+  <p id="passwordSetupDescription" class="note">
+    Welcome to The Local Co-op! Set your password below.
+  </p>
+
+  <label for="newPassword">New Password</label>
+  <input
+    id="newPassword"
+    type="password"
+    autocomplete="new-password"
+    placeholder="At least 8 characters"
+  >
+
+  <label for="confirmPassword">Confirm Password</label>
+  <input
+    id="confirmPassword"
+    type="password"
+    autocomplete="new-password"
+    placeholder="Enter password again"
+  >
+
+  <button id="setPasswordBtn">Save Password</button>
+
+  <p id="passwordSetupStatus"
+     class="message"
+     aria-live="polite"></p>
+</section>
+
+<section id="forgotPasswordPanel" class="panel" style="display:none">
+  <h2>Reset Your Password</h2>
+
+  <p class="note">
+    Enter your employee email address.
+    We'll send you a password reset link.
+  </p>
+
+  <label for="resetEmail">Email Address</label>
+  <input
+    id="resetEmail"
+    type="email"
+    autocomplete="email"
+    placeholder="Employee email"
+  >
+
+  <button id="sendResetBtn">Send Reset Email</button>
+  <button id="backToLoginBtn" class="secondary">
+    Back to Sign In
+  </button>
+
+  <p id="resetStatus"
+     class="message"
+     aria-live="polite"></p>
+</section>
+
+<div id="app">
+
+<section class="panel">
+  <div id="accountBar">
+    <div>
+      <strong id="welcome">Welcome</strong>
+      <div id="roleLabel" class="note"></div>
+    </div>
+    <button id="logoutBtn" class="secondary">
+      Sign Out
+    </button>
+  </div>
+</section>
+
+<div id="toolTabs" role="tablist" aria-label="Tag maker tools">
+<button id="tagsTab" role="tab" aria-selected="true" aria-controls="tagsView">Tags</button>
+<button id="signsTab" role="tab" aria-selected="false" aria-controls="signsView" tabindex="-1">Signs</button>
+</div>
+<div id="tagsView" role="tabpanel" aria-labelledby="tagsTab">
+<section class="panel">
+  <h2>1. Find or Scan Product</h2>
+
+  <button id="scanBtn">Scan Barcode</button>
+
+  <button class="secondary" id="stopBtn"
+          style="display:none">
+    Stop Camera
+  </button>
+
+  <div id="reader" style="display:none"></div>
+
+  <label for="upc">Barcode / UPC</label>
+  <input id="upc" type="text"
+         inputmode="text"
+         placeholder="Scan or enter barcode">
+
+  <label for="quickNameSearch">Or search by brand or product name (Co-op database only)</label>
+  <input id="quickNameSearch" type="search" placeholder="Example: alkaline water, cheese, apples" autocomplete="off">
+  <button class=mal; text-transform:uppercase; letter-spacing:-.7px; }
 .market-tag-name.long { font-size:25px; }
 .market-tag-name.very-long { font-size:19px; }
 .market-tag-logo { display:block; width:1.04in; height:1.04in; object-fit:contain; flex-shrink:0; }
