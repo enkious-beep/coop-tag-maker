@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -515,6 +516,11 @@ button:disabled {
 .produce-small-variety {top:.58in;left:5px;width:1.85in;height:.25in;}
 .produce-small-price {bottom:3px;}
 #producePreview {margin:12px 0;}
+.produce-small-variety {width:1.60in;}
+.produce-small-fridge {position:absolute;top:.58in;right:4px;width:15px;height:15px;}
+.produce-small-fridge svg {display:block;width:100%;height:100%;}
+.produce-small-organic {position:absolute;bottom:4px;right:5px;color:#169a0c;font-size:10px;font-weight:900;line-height:1;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+
 @media print {.produce-small {break-inside:avoid;page-break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
 </style>
 </head>
@@ -767,6 +773,7 @@ button:disabled {
 <p class="note">2 × 1.10 inches • No barcode • No database entry. Type the name and variety, then print. The temporary print list is not saved.</p>
 <label for="produceName">Produce name</label><input id="produceName" type="text" maxlength="60" placeholder="Apples" autocomplete="off">
 <label for="produceVariety">Type / variety</label><input id="produceVariety" type="text" maxlength="60" placeholder="Granny Smith" autocomplete="off">
+<label for="produceOrganic"><input id="produceOrganic" type="checkbox"> Organic (verified)</label>
 <label for="produceQty">Number of tags</label><input id="produceQty" type="number" min="1" max="100" value="1">
 <h3>Tag Preview</h3><div id="producePreview"></div>
 <button id="produceAdd">Add to Temporary Print List</button><button id="producePrintNow" class="secondary">Print This Tag</button>
@@ -2610,13 +2617,16 @@ $("toolTabs").addEventListener("keydown", e => {
     selectToolTab(signs); $(signs ? "signsTab" : "tagsTab").focus();
   }
 });
-function produceForm() { return {name:$("produceName").value.trim(), variety:$("produceVariety").value.trim(), qty:Number($("produceQty").value)}; }
+function produceForm() { return {name:$("produceName").value.trim(), variety:$("produceVariety").value.trim(), qty:Number($("produceQty").value), organic:$("produceOrganic").checked}; }
 function makeSmallProduce(item) {
   const tag = document.createElement("div"); tag.className = "produce-small";
   const logo = document.createElement("img"); logo.className = "produce-small-logo"; logo.src = "images/localcoop.png"; logo.alt = "Local Co-op";
   const name = createText("produce-small-name", item.name || "Apples");
   const variety = createText("produce-small-variety", item.variety || "");
   tag.append(logo,name,variety,createText("produce-small-price","$"));
+  const fridge = document.createElement("div"); fridge.className = "produce-small-fridge";
+  fridge.setAttribute("aria-label", "Refrigerated"); fridge.innerHTML = shelfTypeIconSvg("refrigerated"); tag.append(fridge);
+  if (item.organic) tag.append(createText("produce-small-organic", "ORGANIC"));
   return tag;
 }
 function fitSmallProduce(root) {
@@ -2639,7 +2649,7 @@ function renderProduceQueue() {
   const root = $("produceQueue"); root.replaceChildren();
   produceQueue.forEach((item,i) => {
     const row = document.createElement("div"); row.className = "market-queue-entry";
-    row.append(createText("grow",item.name + (item.variety ? " — " + item.variety : "") + " × " + item.qty),makeButton("Remove","small danger",()=>{produceQueue.splice(i,1);renderProduceQueue();})); root.append(row);
+    row.append(createText("grow",item.name + (item.variety ? " — " + item.variety : "") + (item.organic ? " — Organic" : "") + " × " + item.qty),makeButton("Remove","small danger",()=>{produceQueue.splice(i,1);renderProduceQueue();})); root.append(row);
   });
   if (!produceQueue.length) root.textContent = "No temporary tags added.";
   $("producePrint").disabled = producePrinting || !produceQueue.length;
@@ -2664,12 +2674,12 @@ async function printSmallProduce(items) {
   } catch(error) {message("produceStatus","Could not prepare tags: "+errorText(error));}
   finally {producePrinting=false;renderProduceQueue();}
 }
-["produceName","produceVariety"].forEach(id=>$(id).addEventListener("input",updateProducePreview));
-$("produceAdd").onclick=()=>{const item=validProduce();if(!item)return;produceQueue.push(item);renderProduceQueue();$("produceName").value="";$("produceVariety").value="";$("produceQty").value="1";updateProducePreview();message("produceStatus","Added to temporary list.");$("produceName").focus();};
+["produceName","produceVariety","produceOrganic"].forEach(id=>$(id).addEventListener("input",updateProducePreview));
+$("produceAdd").onclick=()=>{const item=validProduce();if(!item)return;produceQueue.push(item);renderProduceQueue();$("produceName").value="";$("produceVariety").value="";$("produceQty").value="1";$("produceOrganic").checked=false;updateProducePreview();message("produceStatus","Added to temporary list.");$("produceName").focus();};
 $("producePrintNow").onclick=()=>{const item=validProduce();if(item)printSmallProduce([item]);};
 $("producePrint").onclick=()=>printSmallProduce(produceQueue.slice());
 $("produceClear").onclick=()=>{produceQueue=[];renderProduceQueue();message("produceStatus","Temporary list cleared.");};
-$("logoutBtn").addEventListener("click",()=>{produceQueue=[];$("produceName").value="";$("produceVariety").value="";$("produceQty").value="1";renderProduceQueue();selectToolTab(false);updateProducePreview();message("produceStatus","");});
+$("logoutBtn").addEventListener("click",()=>{produceQueue=[];$("produceName").value="";$("produceVariety").value="";$("produceQty").value="1";$("produceOrganic").checked=false;renderProduceQueue();selectToolTab(false);updateProducePreview();message("produceStatus","");});
 try { renderProduceQueue(); updateProducePreview(); } catch (error) { console.warn("Produce preview initialization:", error); }
 
 startWithAuthentication().then(() => { if (db) { $("loginBtn").disabled = false; if ($("loginStatus").textContent === "Loading application…") message("loginStatus", ""); } }).catch(error => { showAuthScreen("login"); message("loginStatus", "Startup error: " + errorText(error)); console.error(error); });
